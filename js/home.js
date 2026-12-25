@@ -1,7 +1,9 @@
 import { SITE_NAME } from '../config.js';
 import { supabase, run } from './supabase.js';
 import { $, h, icon, initPage, categoriesInUse, load, message, user } from './ui.js';
-import { artwork, listButton, openDetails, openFromUrl, playLink, signupUrl, videoGrid, videoRow, CARD_FIELDS } from './videos.js';
+import {
+  allSeries, artwork, groupSeries, listButton, nameOf, openDetails, openFromUrl, playLink, seriesCard, signupUrl, videoGrid, videoRow, CARD_FIELDS,
+} from './videos.js';
 
 const ROW_SIZE = 24;
 const GRID_SIZE = 200; // shortcut: search and category pages stop here, add paging when a category outgrows it
@@ -61,16 +63,19 @@ async function searchPage(text) {
     return [
       categories.length > 0 && h('nav', { class: 'actions category-links', 'aria-label': 'Categories' },
         categories.map((c) => h('a', { class: 'button small', href: `/?category=${c.slug}` }, c.name))),
-      h('h1', { class: 'page-title' }, 'Newest videos'), videoGrid(videos),
+      h('h1', { class: 'page-title' }, 'Newest videos'), videoGrid(await groupSeries(videos)),
     ];
   }
   const pattern = `%${text.replace(/[\\%_]/g, '\\$&')}%`;
-  const videos = await run(published().ilike('title', pattern).limit(GRID_SIZE));
+  const [matches, seriesMap] = await Promise.all([run(published().ilike('title', pattern).limit(GRID_SIZE)), allSeries()]);
+  // A series that matches by name stands in for its own episodes.
+  const shows = [...new Set(seriesMap.values())].filter((series) => series.title.toLowerCase().includes(text.toLowerCase()));
+  const videos = [...shows.map(seriesCard), ...matches.filter((video) => !shows.includes(seriesMap.get(video.id)))];
   if (!videos.length) {
     return message(`Nothing called “${text}”`, 'Check the spelling, or try one word from the title.', browseLink());
   }
   return [h('h1', { class: 'page-title', role: 'status' },
-    `${videos.length === GRID_SIZE ? 'First ' : ''}${videos.length} ${videos.length === 1 ? 'result' : 'results'} for “${text}”`), videoGrid(videos)];
+    `${matches.length === GRID_SIZE ? 'First ' : ''}${videos.length} ${videos.length === 1 ? 'result' : 'results'} for “${text}”`), videoGrid(videos)];
 }
 
 // ---- Category
@@ -84,7 +89,7 @@ async function categoryPage() {
   return [
     h('h1', { class: 'page-title poster' }, found.name),
     videos.length === GRID_SIZE && h('p', { class: 'muted' }, `Showing the newest ${GRID_SIZE}.`),
-    videoGrid(videos),
+    videoGrid(await groupSeries(videos)),
   ];
 }
 
@@ -109,18 +114,21 @@ async function homePage() {
   if (!candidates.length) return emptySite();
 
   const featured = candidates.filter((video) => video.is_featured);
+  const [lead] = await groupSeries([featured[Math.floor(Math.random() * featured.length)] ?? candidates[0]]);
+  const newestShows = await groupSeries(newest);
+  const categoryShows = await Promise.all(categories.map(async (c) => ({ ...c, videos: await groupSeries(c.videos) })));
   const rows = [
     history.length && videoRow('Watch again', history),
     list.length && videoRow('My List', list, '/account#my-list'),
     // With only a few videos this row would just repeat the ones below it.
-    newest.length > 8 && videoRow(`New on ${SITE_NAME}`, newest.slice(0, 12)),
-    ...categories.filter((c) => c.videos.length).map((c) => videoRow(c.name, c.videos, `/?category=${c.slug}`)),
-    uncategorised.length && videoRow(categories.some((c) => c.videos.length) ? 'More videos' : 'All videos', uncategorised),
+    newestShows.length > 8 && videoRow(`New on ${SITE_NAME}`, newestShows.slice(0, 12)),
+    ...categoryShows.filter((c) => c.videos.length).map((c) => videoRow(c.name, c.videos, `/?category=${c.slug}`)),
+    uncategorised.length && videoRow(categories.some((c) => c.videos.length) ? 'More videos' : 'All videos', await groupSeries(uncategorised)),
   ].filter(Boolean);
   if (!user) rows.splice(Math.min(2, rows.length), 0, invite());
 
   document.body.classList.add('has-hero');
-  return [hero(featured[Math.floor(Math.random() * featured.length)] ?? candidates[0]), ...rows];
+  return [hero(lead), ...rows];
 }
 
 // Personal rows are extras: if one fails, the rest of the page still shows.
@@ -136,7 +144,7 @@ function hero(video) {
   return h('section', { class: 'hero' },
     h('div', { class: 'hero-art' }, artwork(video)),
     h('div', { class: 'hero-text' },
-      h('h1', { class: video.title.length > 32 ? 'poster long' : 'poster' }, video.title),
+      h('h1', { class: nameOf(video).length > 32 ? 'poster long' : 'poster' }, nameOf(video)),
       video.description && h('p', {}, video.description),
       h('div', { class: 'actions' }, playLink(video),
         h('button', { onclick: () => openDetails(video) }, icon('info'), 'More info'),
@@ -144,7 +152,7 @@ function hero(video) {
 }
 
 const invite = () => h('aside', { class: 'invite' },
-  h('p', {}, h('strong', {}, 'Keep your place.'), ' A free account remembers what you watched and what you want to watch next.'),
+  h('p', {}, h('strong', {}, 'Sign up to watch.'), ' A free account plays every video and remembers what you watched.'),
   h('a', { class: 'button', href: signupUrl('/') }, 'Sign up free'));
 
 function homeSkeleton() {

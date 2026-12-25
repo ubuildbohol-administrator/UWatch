@@ -51,7 +51,7 @@ function loadApi() {
 }
 
 // Fills the container with a player. Returns a function that removes it.
-export function mount(container, videoId, { onPlay, onError, autoplay }) {
+export function mount(container, videoId, { onPlay, onEnd, onError, autoplay }) {
   let player;
   let removed = false;
   const target = document.createElement('div');
@@ -65,7 +65,10 @@ export function mount(container, videoId, { onPlay, onError, autoplay }) {
       videoId,
       playerVars: { autoplay: autoplay ? 1 : 0, controls: 1, playsinline: 1, rel: 0, origin: location.origin },
       events: {
-        onStateChange: (event) => event.data === YT.PlayerState.PLAYING && onPlay?.(),
+        onStateChange: ({ data }) => {
+          if (data === YT.PlayerState.PLAYING) onPlay?.();
+          if (data === YT.PlayerState.ENDED) onEnd?.();
+        },
         onError: (event) => onError(ERRORS[event.data] ?? 'This video cannot be played right now.'),
       },
     });

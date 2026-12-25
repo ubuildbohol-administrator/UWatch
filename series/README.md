@@ -1,10 +1,10 @@
 # Impeachment of Vice President Sara Duterte: episode notes
 
-Format: 1:30, 1920x1080. The jokes are about procedure, not either side. The prosecution and the defense get about the same speaking time.
+Format: 1920x1080, between 1:30 and 3:00 long. The jokes are about procedure, not either side. The prosecution and the defense get about the same speaking time.
 
 ## Episode 1: Point of Order (July 6, 2026)
 
-Video: `episode-01/episode-01-point-of-order-v2.mp4` (the first cut, without `-v2`, is still there)
+Video (older 1:30 cut): `episode-01/Episode 1.mp4`
 
 | In the video | Where it comes from |
 |---|---|
@@ -30,6 +30,24 @@ The newspaper pages ("The Impeachment Times") are recreations made for this seri
 The newspapers, printing press and gavel are 3D scenes made in Blender. The courtroom footage is real.
 The narrator is an AI voice (Microsoft, US English, "Christopher"). The music and sound effects were made for this video.
 
+### Documentary cut (newest)
+
+Video: `episode-01/episode-01-point-of-order-documentary-cut.mp4` (2:55). It follows the house rules below and has no scoreboard. The older 1:30 cut is `Episode 1.mp4`. Lines in the table above also apply here. New clips:
+
+| Moment | Time in the stream |
+|---|---|
+| "If there is anyone who is out of order..." (Pangilinan) | [0:33:48](https://www.youtube.com/watch?v=fq9R5ojvVko&t=2028s) |
+| "The debate on this matter ... is out of order" (Pangilinan) | [0:34:24](https://www.youtube.com/watch?v=fq9R5ojvVko&t=2064s) |
+| "I'm from Ateneo Law School" ... "someone from UP Law" (Alan Peter Cayetano; cut between the two lines) | [0:34:51](https://www.youtube.com/watch?v=fq9R5ojvVko&t=2091s) |
+| "My teammate, actually, in the UP volleyball varsity team" (Pia Cayetano) | [0:35:41](https://www.youtube.com/watch?v=fq9R5ojvVko&t=2141s) |
+| "So that I can convince them to vote for me" and the reply (Gatchalian) | [0:43:19](https://www.youtube.com/watch?v=fq9R5ojvVko&t=2599s) |
+| "Let's just blurt it out" (Alan Peter Cayetano, partly in Filipino) | [0:48:32](https://www.youtube.com/watch?v=fq9R5ojvVko&t=2912s) |
+| Statements struck off, session suspended (shortened) | [0:49:58](https://www.youtube.com/watch?v=fq9R5ojvVko&t=2998s) |
+| "If numbers truly add up..." (Luistro) | [2:04:16](https://www.youtube.com/watch?v=fq9R5ojvVko&t=7456s) |
+| "He who accuses must prove his allegations" (Sison) | [2:25:57](https://www.youtube.com/watch?v=fq9R5ojvVko&t=8757s) |
+| The "mahiwagang BIR box" (Villanueva) | [3:10:09](https://www.youtube.com/watch?v=fq9R5ojvVko&t=11409s) |
+| Adjournment, 5:12 PM on the broadcast clock | [3:12:23](https://www.youtube.com/watch?v=fq9R5ojvVko&t=11543s) |
+
 ## Episode 2: Objection (July 7, 2026)
 
 Video: `episode-02/episode-02-objection.mp4`
@@ -54,6 +72,23 @@ Video: `episode-02/episode-02-objection.mp4`
 
 The on-screen "x5" counter counts only the objections heard in this episode's clips.
 Newspapers, 3D shots, music and narrator were made the same way as in Episode 1.
+
+### Documentary cut (newest)
+
+Video: `episode-02/episode-02-objection-documentary-cut.mp4` (2:59). It follows the house rules below and has no scoreboard or counter. The older 1:30 cut is `episode-02-objection.mp4`. New clips:
+
+| Moment | Time in the stream |
+|---|---|
+| "I will not disrespect and interrupt..." (Defensor), "telling a story" (Narvasa) | [0:24:55](https://www.youtube.com/watch?v=DHXtpcWqORo&t=1495s) |
+| "Is this a speech, or an offer?" "Hold your horses." | [0:39:11](https://www.youtube.com/watch?v=DHXtpcWqORo&t=2351s) |
+| "Oh, wait, wait, wait", then "Relax" (about 3 seconds are cut) | [1:43:34](https://www.youtube.com/watch?v=DHXtpcWqORo&t=6214s) |
+| "The whole nation is listening" (shortened) | [2:06:58](https://www.youtube.com/watch?v=DHXtpcWqORo&t=7618s) |
+| "Take off my robe as a lawyer" (Ligutan, partly in Filipino) | [3:02:30](https://www.youtube.com/watch?v=DHXtpcWqORo&t=10950s) |
+| "That was like a closing statement" (Pia Cayetano) | [3:06:27](https://www.youtube.com/watch?v=DHXtpcWqORo&t=11187s) |
+| Defense given equal time, "approximately 8 minutes or 10 minutes" (Escudero) | [3:08:04](https://www.youtube.com/watch?v=DHXtpcWqORo&t=11284s) |
+| Motion to strike the prosecution's statements (Pia Cayetano) | [3:08:35](https://www.youtube.com/watch?v=DHXtpcWqORo&t=11315s) |
+| Last question withdrawn, 6:21 PM on the broadcast clock | [4:24:14](https://www.youtube.com/watch?v=DHXtpcWqORo&t=15854s) |
+| Adjournment | [4:25:46](https://www.youtube.com/watch?v=DHXtpcWqORo&t=15946s) |
 
 ## Episode 3: Cross-examination (July 8, 2026)
 

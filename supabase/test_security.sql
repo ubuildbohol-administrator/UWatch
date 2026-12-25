@@ -1,4 +1,4 @@
--- Security self-check. Paste into the Supabase SQL editor after schema.sql.
+-- Security self-check. Paste into the Supabase SQL editor after the other three files here.
 -- It creates two temporary users, tries things they must not be able to do, and rolls
 -- everything back. Success ends with "ALL SECURITY CHECKS PASSED"; a failure raises an error.
 
@@ -39,6 +39,9 @@ insert into public.admins values ('00000000-0000-4000-8000-00000000000b');
 insert into public.videos (id, title, video_id, thumbnail_url, is_published) values
   ('00000000-0000-4000-8000-0000000000c1', 'Published', 'selfcheck_1', 'https://example.com/1.jpg', true),
   ('00000000-0000-4000-8000-0000000000c2', 'Draft',     'selfcheck_2', 'https://example.com/2.jpg', false);
+insert into public.series (title) values ('selfcheck public'), ('selfcheck draft');
+update public.videos v set series_id = s.id from public.series s
+ where (v.video_id, s.title) in (('selfcheck_1', 'selfcheck public'), ('selfcheck_2', 'selfcheck draft'));
 insert into public.my_list (user_id, video_id) values
   ('00000000-0000-4000-8000-00000000000b', '00000000-0000-4000-8000-0000000000c1');
 insert into public.watch_history (user_id, video_id) values
@@ -67,6 +70,9 @@ begin
     perform pg_temp.must_be_denied('visitor reads ' || t, 'select * from public.' || t);
   end loop;
   perform pg_temp.must_be_denied('visitor adds video', $q$insert into public.videos (title, video_id, thumbnail_url) values ('x', 'selfcheck_3', 'https://x')$q$);
+  perform pg_temp.must_be_denied('visitor uploads picture', $q$insert into storage.objects (bucket_id, name) values ('thumbnails', 'selfcheck.jpg')$q$);
+  perform pg_temp.must_affect('visitor sees series of drafts', 1, $q$select 1 from public.series where title like 'selfcheck%'$q$);
+  perform pg_temp.must_be_denied('visitor adds series', $q$insert into public.series (title) values ('x')$q$);
   perform pg_temp.must_be_denied('visitor lists users', 'select * from public.admin_list_users()');
   perform pg_temp.must_be_denied('visitor reads stats', 'select public.admin_stats()');
 
@@ -81,6 +87,9 @@ begin
   perform pg_temp.must_be_denied('user makes self admin', $q$insert into public.admins values ('00000000-0000-4000-8000-00000000000a')$q$);
   perform pg_temp.must_affect('user sees draft', 0, 'select 1 from public.videos where not is_published');
   perform pg_temp.must_be_denied('user adds video', $q$insert into public.videos (title, video_id, thumbnail_url) values ('x', 'selfcheck_3', 'https://x')$q$);
+  perform pg_temp.must_be_denied('user uploads picture', $q$insert into storage.objects (bucket_id, name) values ('thumbnails', 'selfcheck.jpg')$q$);
+  perform pg_temp.must_affect('user sees series of drafts', 1, $q$select 1 from public.series where title like 'selfcheck%'$q$);
+  perform pg_temp.must_be_denied('user adds series', $q$insert into public.series (title) values ('x')$q$);
   perform pg_temp.must_affect('user edits videos', 0, $q$update public.videos set title = 'Hacked'$q$);
   perform pg_temp.must_affect('user deletes videos', 0, 'delete from public.videos');
   perform pg_temp.must_be_denied('user adds category', $q$insert into public.categories (name, slug) values ('selfcheck', 'selfcheck')$q$);

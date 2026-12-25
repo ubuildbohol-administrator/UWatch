@@ -14,7 +14,7 @@ const history = {
 const { user } = await initPage('My account');
 if (!user) {
   $('main').replaceChildren(message('Log in to see your account',
-    'My List and watch history need an account. Watching does not.',
+    'Watching, My List and watch history need a free account.',
     h('a', { class: 'button primary', href: '/login?next=/account' }, 'Log in'),
     h('a', { class: 'button', href: '/signup?next=/account' }, 'Sign up')));
 } else {

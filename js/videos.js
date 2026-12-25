@@ -24,6 +24,51 @@ export function artwork(video) {
   return image;
 }
 
+// ---- Series
+
+// Every series with its published episodes in order, as a map from video id to series. Fetched once per page.
+// shortcut: loads all series at once, fetch only the ones on screen when there are hundreds.
+let seriesMap;
+export const allSeries = () => seriesMap ??= run(supabase.from('series')
+  .select(`id,title,videos!inner(${CARD_FIELDS},episode_number)`).eq('videos.is_published', true).order('title')
+  .order('episode_number', { referencedTable: 'videos' }).order('created_at', { referencedTable: 'videos' }))
+  .then((rows) => new Map(rows.flatMap(({ id, title, videos }) => {
+    const series = { id, title, episodes: videos };
+    return videos.map((video) => [video.id, series]);
+  })))
+  // Without series every video still works on its own, so a failure must not take the page down.
+  .catch((error) => { console.warn('series not loaded', error); return new Map(); });
+
+export const seriesOf = async (video) => (await allSeries()).get(video.id);
+
+// The card for a whole series is its first episode, carrying the series.
+export const seriesCard = (series) => ({ ...series.episodes[0], series });
+export const nameOf = (video) => video.series?.title ?? video.title;
+
+// Shows each series once, in place of its separate episodes.
+export async function groupSeries(videos) {
+  const map = await allSeries();
+  const seen = new Set();
+  return videos.flatMap((video) => {
+    const series = map.get(video.id);
+    if (!series) return [video];
+    if (seen.has(series)) return [];
+    seen.add(series);
+    return [seriesCard(series)];
+  });
+}
+
+export const episodeCount = ({ episodes }) => `${episodes.length} ${episodes.length === 1 ? 'episode' : 'episodes'}`;
+
+export const episodeNumber = (series, video) => series.episodes.find((episode) => episode.id === video.id).episode_number;
+
+export const episodeList = (series, currentId) => h('ol', { class: 'episodes' }, series.episodes.map((video) =>
+  h('li', {}, h('a', { href: `${watchUrl(video.id)}#play`, 'aria-current': video.id === currentId && 'true' },
+    h('span', { class: 'episode-number' }, video.episode_number),
+    h('img', { loading: 'lazy', src: video.thumbnail_url, alt: '', width: 320, height: 180 }),
+    h('span', { class: 'episode-text' }, h('strong', {}, video.title),
+      video.description && h('span', { class: 'muted' }, video.description))))));
+
 // ---- My List
 
 let saved; // Promise of a Set of video ids, fetched once per page.
@@ -88,7 +133,8 @@ export function videoCard(video, ...extra) {
     openDetails(video);
   } },
   h('img', { loading: 'lazy', src: video.thumbnail_url, alt: '', width: 320, height: 180 }),
-  h('span', { class: 'card-title' }, video.title));
+  h('span', { class: 'card-title' }, nameOf(video)),
+  video.series && h('span', { class: 'card-count' }, episodeCount(video.series)));
   cardVideos.set(link, video);
   return h('li', { class: 'card' }, link, ...extra);
 }
@@ -158,7 +204,7 @@ function showPeek(link) {
       h('div', { class: 'actions' },
         h('a', { class: 'button primary round', href: `${watchUrl(video.id)}#play`, tabIndex: -1, title: 'Play', 'aria-label': `Play ${video.title}` }, icon('play')),
         listButton(video, true), more),
-      h('strong', {}, video.title),
+      h('strong', {}, nameOf(video)),
       video.description && h('p', {}, video.description)));
   peek.style.width = `${width}px`;
   peek.style.left = `${left}px`;
@@ -180,8 +226,10 @@ export function openDetails(video) {
   showDetails(video);
 }
 
-function showDetails(video) {
+async function showDetails(video) {
   hidePeek();
+  const series = await seriesOf(video);
+  if (infoId() !== video.id) return; // Closed or changed while loading.
   if (!dialog) {
     dialog = h('dialog', { class: 'details', 'aria-labelledby': 'details-title',
       onclick: (event) => { if (event.target === dialog) dialog.close(); },
@@ -199,10 +247,12 @@ function showDetails(video) {
     h('button', { class: 'round details-close', 'aria-label': 'Close', onclick: () => dialog.close() }, icon('close')),
     h('div', { class: 'details-art' }, artwork(video)),
     h('div', { class: 'details-text' },
-      h('h2', { id: 'details-title', class: 'poster' }, video.title),
+      h('h2', { id: 'details-title', class: 'poster' }, series?.title ?? video.title),
+      series && h('p', {}, h('strong', {}, `Episode ${episodeNumber(series, video)}: `), video.title),
       h('div', { class: 'actions' }, playLink(video), listButton(video)),
       video.description && h('p', { class: 'description' }, video.description),
       h('p', { class: 'muted' }, `Added ${formatDate(video.created_at)}`)),
+    series && h('div', { class: 'details-episodes' }, h('h3', {}, 'Episodes'), episodeList(series, video.id)),
     more));
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
@@ -225,9 +275,11 @@ export async function openFromUrl() {
 // ---- Related
 
 export async function relatedVideos(video, limit) {
+  const series = await seriesOf(video);
+  const own = series?.episodes.map((episode) => episode.id) ?? [video.id];
   const others = () => supabase.from('videos').select(CARD_FIELDS).eq('is_published', true)
-    .neq('id', video.id).order('created_at', { ascending: false }).limit(limit);
+    .not('id', 'in', `(${own})`).order('created_at', { ascending: false }).limit(limit);
   const videos = video.category_id ? await run(others().eq('category_id', video.category_id)) : [];
-  if (videos.length) return { title: 'More like this', videos };
-  return { title: 'More to watch', videos: await run(others()) };
+  if (videos.length) return { title: 'More like this', videos: await groupSeries(videos) };
+  return { title: 'More to watch', videos: await groupSeries(await run(others())) };
 }

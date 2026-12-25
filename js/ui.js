@@ -32,6 +32,7 @@ const ICONS = {
   right: 'M9 5l7 7-7 7',
   down: 'M6 9l6 6 6-6',
   search: 'M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13zM15.500 15.500L20.500 20.500',
+  picture: 'M4 5h16v14H4zM4 16l4.500-4.500 4 4 3-3L20 17M15.500 9v.1',
   home: 'M4 11l8-7 8 7v9h-5.500v-6h-5v6H4z',
   person: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.500 20.500c.8-4 3.800-6 7.500-6s6.700 2 7.500 6',
 };
@@ -96,7 +97,7 @@ export async function initPage(title) {
     account,
   );
   $('footer').replaceChildren(
-    h('p', {}, `Watch free, no account needed. Every video on ${SITE_NAME} is hosted and played by YouTube.`),
+    h('p', {}, `Watch free with an account. Every video on ${SITE_NAME} is hosted and played by YouTube.`),
     h('a', { href: '/privacy' }, 'Privacy'),
   );
   const onScroll = () => $('header').classList.toggle('solid', scrollY > 20);
